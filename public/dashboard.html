@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiduuka | Seller Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+<style>
+    body { margin: 0; font-family: "Plus Jakarta Sans", sans-serif; background: #f8f7f6; color: #111; }
+    header { background: #fff; padding: 15px; border-bottom: 2px solid #eee; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .profile { display: flex; gap: 10px; align-items: center; }
+    .profile img { width: 45px; height: 45px; border-radius: 12px; border: 2px solid #ec7f13; object-fit: cover; }
+    
+    main { padding: 15px; padding-bottom: 120px; }
+    h2 { font-size: 12px; color: #999; margin-top: 25px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+    
+    /* Inventory List */
+    .listing { background: white; padding: 12px; border-radius: 15px; display: flex; gap: 15px; margin-bottom: 12px; border: 1px solid #eee; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+    .listing img { width: 75px; height: 75px; border-radius: 10px; object-fit: cover; }
+    .price { color: #ec7f13; font-weight: 800; font-size: 15px; margin-top: 4px; }
+    .meta-info { font-size: 11px; color: #777; margin-top: 4px; }
+    
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+    .delete-btn { background: #fff1f1; color: #ff4d4d; border: none; padding: 8px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; }
+
+    /* Modal Styles */
+    #itemModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; }
+    .modal-content { background: white; padding: 25px; border-radius: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
+    .modal-content h3 { margin-top: 0; margin-bottom: 20px; font-size: 18px; }
+    
+    .modal-content label { display: block; font-size: 11px; font-weight: 700; color: #777; margin-bottom: 5px; text-transform: uppercase; }
+    .modal-content input, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 14px; background: #fafafa; }
+    
+    .save-btn { background: #ec7f13; color: white; width: 100%; border: none; padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+
+    .add-btn-fixed { position: fixed; bottom: 30px; right: 20px; background: #111; color: white; width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 30px; border: none; box-shadow: 0 10px 20px rgba(0,0,0,0.2); cursor: pointer; z-index: 99; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="profile">
+        <img id="shopLogo" src="assets/logo.png" alt="Logo">
+        <div>
+            <strong id="displayShopName">Loading Shop...</strong><br>
+            <small style="color:#ec7f13; font-weight: 600;">Kitunzi Dashboard</small>
+        </div>
+    </div>
+    <button onclick="location.href='shop-profile.html'" style="background: #f0f0f0; border:none; padding:8px; border-radius:10px; cursor:pointer;">
+        <span class="material-icons-outlined">storefront</span>
+    </button>
+</header>
+
+<main>
+    <h2>Inventory Management</h2>
+    <div id="listingsContainer">
+        </div>
+</main>
+
+<button class="add-btn-fixed" onclick="openModal()">+</button>
+
+<div id="itemModal">
+    <div class="modal-content">
+        <h3>Add New Product</h3>
+        
+        <label>Product Name</label>
+        <input type="text" id="itemName" placeholder="e.g. Vintage Denim Jacket">
+        
+        <label>Price (UGX)</label>
+        <input type="text" id="itemPrice" placeholder="e.g. 50,000">
+
+        <label>Category</label>
+        <select id="itemCategory">
+            <option value="Clothes">Clothes</option>
+            <option value="Shoes">Shoes</option>
+            <option value="Bags">Bags</option>
+            <option value="Tech">Tech</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="Extras">Extras</option>
+        </select>
+
+        <label>Size</label>
+        <select id="itemSizes">
+            <option value="Not Specified">Not Specified</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+            <option value="Free Size">Free Size</option>
+        </select>
+
+        <label>Color</label>
+        <select id="itemColors">
+            <option value="Not Specified">Not Specified</option>
+            <option value="Black">Black</option>
+            <option value="White">White</option>
+            <option value="Red">Red</option>
+            <option value="Blue">Blue</option>
+            <option value="Green">Green</option>
+            <option value="Brown">Brown</option>
+            <option value="Multi-color">Multi-color</option>
+        </select>
+
+        <label>Product Image</label>
+        <input type="file" id="itemPhoto" accept="image/*">
+        
+        <button class="save-btn" onclick="saveItem()">Post to Duuka</button>
+        <button onclick="closeModal()" style="background:none; border:none; color:gray; width:100%; margin-top:15px; cursor:pointer; font-weight:600;">Cancel</button>
+    </div>
+</div>
+
+<script>
+    // 1. Load Session Data
+    let currentShop = JSON.parse(localStorage.getItem("kiduukaCurrentSession"));
+    let allShops = JSON.parse(localStorage.getItem("kiduuka_all_shops")) || [];
+
+    // Security Check
+    if (!currentShop) {
+        alert("Please login to access your dashboard.");
+        window.location.href = "seller-login.html";
+    }
+
+    // 2. Initial Setup
+    function initDashboard() {
+        // Fetch and display shop name from session
+        document.getElementById("displayShopName").textContent = currentShop.shopName;
+        
+        // Load logo if exists
+        if (currentShop.shopLogo) {
+            document.getElementById("shopLogo").src = currentShop.shopLogo;
+        }
+
+        renderItems();
+    }
+
+    // 3. Render Inventory
+    function renderItems() {
+        const container = document.getElementById("listingsContainer");
+        container.innerHTML = "";
+        const items = currentShop.items || [];
+
+        if (items.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center; padding:60px 20px; color:#bbb;">
+                    <span class="material-icons-outlined" style="font-size:48px;">inventory_2</span>
+                    <p>No products listed yet.<br>Click the + button to start.</p>
+                </div>`;
+            return;
+        }
+
+        items.forEach((item, index) => {
+            container.innerHTML += `
+                <div class="listing" style="opacity: ${item.inStock === false ? '0.6' : '1'}">
+                    <img src="${item.image || 'assets/logo.png'}">
+                    <div style="flex-grow:1">
+                        <strong>${item.name}</strong>
+                        <div class="price">${item.price}</div>
+                        <div class="meta-info">${item.category} • ${item.sizes} • ${item.colors}</div>
+                    </div>
+                    <div class="actions">
+                        <button onclick="toggleStock(${index})" style="font-size:10px; padding:6px; border-radius:8px; border:1px solid #ddd; cursor:pointer; background:${item.inStock === false ? '#ec7f13' : '#fff'}; color:${item.inStock === false ? '#fff' : '#333'}">
+                            ${item.inStock === false ? 'Restock' : 'Out'}
+                        </button>
+                        <button class="delete-btn" onclick="deleteItem(${index})">
+                            <span class="material-icons-outlined" style="font-size:18px;">delete</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // 4. Modal Logic
+    function openModal() { document.getElementById("itemModal").style.display = "flex"; }
+    function closeModal() { document.getElementById("itemModal").style.display = "none"; }
+
+    // 5. Save & Refresh Logic
+    async function saveItem() {
+        const name = document.getElementById("itemName").value;
+        const price = document.getElementById("itemPrice").value;
+        const category = document.getElementById("itemCategory").value;
+        const sizes = document.getElementById("itemSizes").value;
+        const colors = document.getElementById("itemColors").value;
+        const photoFile = document.getElementById("itemPhoto").files[0];
+
+        if (!name || !price || !photoFile) {
+            alert("Please fill in all details and upload a photo.");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const newItem = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                category: category,
+                sizes: sizes,
+                colors: colors,
+                inStock: true,
+                image: e.target.result
+            };
+
+            // Add to session
+            if (!currentShop.items) currentShop.items = [];
+            currentShop.items.unshift(newItem);
+
+            // SYNC DATA (Session + Master DB)
+            syncData();
+
+            // REFRESH UI
+            renderItems();
+
+            // RESET MODAL FORM
+            document.getElementById("itemName").value = "";
+            document.getElementById("itemPrice").value = "";
+            document.getElementById("itemCategory").selectedIndex = 0;
+            document.getElementById("itemSizes").selectedIndex = 0;
+            document.getElementById("itemColors").selectedIndex = 0;
+            document.getElementById("itemPhoto").value = "";
+
+            // CLOSE MODAL
+            closeModal();
+            
+            alert("Product posted successfully!");
+        };
+        reader.readAsDataURL(photoFile);
+    }
+
+    // 6. Data Synchronization
+    function syncData() {
+        // Update current session
+        localStorage.setItem("kiduukaCurrentSession", JSON.stringify(currentShop));
+        
+        // Find and update this shop in the master list (kiduuka_all_shops)
+        const shopIdx = allShops.findIndex(s => s.email === currentShop.email);
+        if (shopIdx !== -1) {
+            allShops[shopIdx] = currentShop;
+            localStorage.setItem("kiduuka_all_shops", JSON.stringify(allShops));
+        }
+    }
+
+    // 7. Utility Functions
+    function toggleStock(index) {
+        currentShop.items[index].inStock = !currentShop.items[index].inStock;
+        syncData();
+        renderItems();
+    }
+
+    function deleteItem(index) {
+        if(confirm("Are you sure you want to delete this product?")) {
+            currentShop.items.splice(index, 1);
+            syncData();
+            renderItems();
+        }
+    }
+
+    // Start
+    initDashboard();
+</script>
+
+</body>
+</html>

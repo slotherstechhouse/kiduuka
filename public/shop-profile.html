@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kiduuka | Shop Profile</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: #f8f7f6; color: #111; line-height: 1.5; }
+  
+  nav {
+    position: fixed; top: 0; width: 100%; background: #fff; border-bottom: 1px solid #ddd;
+    padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    box-sizing: border-box;
+  }
+
+  main { padding-top: 60px; padding-bottom: 100px; }
+
+  .shop-banner img { width: 100%; height: 200px; object-fit: cover; display: block; background: #ddd; }
+  
+  .shop-info { padding: 20px; position: relative; background: white; border-bottom-left-radius: 25px; border-bottom-right-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+  
+  .logo-container { width: 90px; height: 90px; margin-top: -65px; position: relative; }
+  .logo-container img { 
+    width: 100%; height: 100%; border-radius: 20px; 
+    border: 4px solid white; background: white; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  .owner-only { display: none; } 
+  .buyer-only { display: flex; }
+
+  .edit-trigger-btn {
+    position: absolute; right: 20px; top: 20px;
+    background: #f0f0f0; border: none; padding: 8px 16px;
+    border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 12px;
+  }
+
+  .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .btn { 
+    flex: 1; min-width: 100px; padding: 12px; border-radius: 12px; font-weight: 800; 
+    border: none; cursor: pointer; text-align: center; text-decoration: none; 
+    font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; 
+    transition: 0.3s;
+  }
+  
+  .follow-btn { background: #ec7f13; color: white; }
+  .follow-btn.active { background: #111; }
+  .rate-btn { background: #fff; border: 1.5px solid #eee; color: #111; }
+  .share-btn { background: #e8e8e8; color: #333; }
+  .store-btn { background: #111; color: white; width: 100%; margin-top: 10px; border-radius: 15px; }
+  .delete-shop-link { color: #ff4d4d; font-size: 12px; font-weight: bold; margin-top: 25px; cursor: pointer; display: block; text-align: center; text-decoration: underline; }
+
+  .stats {
+    display: flex; justify-content: space-between; background: #fafafa;
+    padding: 15px; border-radius: 15px; margin-top: 25px; border: 1px solid #eee;
+  }
+  .stats div { text-align: center; flex: 1; border-right: 1px solid #eee; }
+  .stats div:last-child { border-right: none; }
+  .stats strong { font-size: 18px; color: #ec7f13; }
+
+  /* Modal Styles */
+  .modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; padding: 20px;
+    box-sizing: border-box;
+  }
+  .modal-content {
+    background: white; width: 100%; max-width: 400px; border-radius: 25px;
+    padding: 25px; position: relative; max-height: 85vh; overflow-y: auto;
+  }
+
+  .form-group { margin-bottom: 15px; }
+  .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #555; }
+  .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: inherit; }
+  .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+  .checkbox-group input { width: auto; margin: 0; }
+
+  .star-rating { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+  .star-rating span { font-size: 35px; cursor: pointer; color: #ddd; }
+  .star-rating span.active { color: #ec7f13; }
+
+  .qr-container { text-align: center; padding: 20px; }
+  #qrPlaceholder img { border-radius: 15px; }
+</style>
+</head>
+
+<body>
+
+<nav>
+  <button onclick="history.back()" class="buyer-only" style="background:none; border:none; cursor:pointer;">
+    <span class="material-icons-outlined" style="color:#ec7f13">arrow_back</span>
+  </button>
+  <img src="assets/kiduuka.png" height="150" alt="Kiduuka">
+  <button id="logoutBtn" class="owner-only" onclick="logout()" style="color:red; background:none; border:none; font-weight:bold; cursor:pointer;">Logout</button>
+</nav>
+
+<main>
+  <div class="shop-banner">
+    <img id="bannerImg" src="">
+  </div>
+
+  <div class="shop-info">
+    <button class="edit-trigger-btn owner-only" onclick="openEditModal()">Edit Profile</button>
+    
+    <div class="logo-container">
+      <img id="shopLogoImg" src="">
+    </div>
+
+    <h2 id="shopName" style="margin: 15px 0 5px 0; font-weight: 800;">Duuka Name</h2>
+    <p id="ownerName" style="margin: 0; color: #666; font-size: 14px;"></p>
+    <p id="shopPhoneDisp" style="margin: 5px 0; color: #ec7f13; font-weight: 700; font-size: 13px;"></p>
+
+    <div class="action-buttons">
+      <button id="followBtn" class="btn follow-btn buyer-only" onclick="toggleFollow()">
+        <span class="material-icons-outlined">add</span> Follow
+      </button>
+      <button class="btn rate-btn buyer-only" onclick="openModal('rateModal')">
+        <span class="material-icons-outlined">star_outline</span> Rate
+      </button>
+
+      <button class="btn share-btn" onclick="openModal('shareModal')">
+        <span class="material-icons-outlined">qr_code_2</span> Share
+      </button>
+
+      <a href="dashboard.html" class="btn store-btn owner-only">
+        <span class="material-icons-outlined">dashboard</span> Manage My Duuka
+      </a>
+    </div>
+
+    <div class="stats">
+      <div><strong id="itemCount">0</strong><br><small>Items</small></div>
+      <div><strong id="followerCount">0</strong><br><small>Followers</small></div>
+      <div><strong id="ratingVal">0.0</strong><br><small>Rating</small></div>
+    </div>
+
+    <span class="delete-shop-link owner-only" onclick="openModal('deleteModal')">Permanently Delete Shop</span>
+  </div>
+</main>
+
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0">Update Duuka Info</h3>
+    <div class="form-group">
+      <label>Duuka Name</label>
+      <input type="text" id="editShopName">
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" id="editPhone">
+    </div>
+    <div class="form-group">
+      <label>Update Logo</label>
+      <input type="file" id="editLogo" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>Update Banner Image</label>
+      <input type="file" id="editBanner" accept="image/*">
+    </div>
+    <button class="btn follow-btn" style="width:100%" onclick="saveProfileChanges()">Save Changes</button>
+    <p onclick="closeModal('editModal')" style="text-align:center; color:gray; cursor:pointer; margin-top:15px">Cancel</p>
+  </div>
+</div>
+
+<div class="modal" id="deleteModal">
+  <div class="modal-content">
+    <h3 style="color:#ff4d4d; margin-top:0">Delete Your Duuka?</h3>
+    <p style="font-size:13px; color:#666; margin-bottom: 15px;">This action is permanent. Please let us know why you are leaving:</p>
+    
+    <div class="checkbox-group">
+      <input type="checkbox" name="delReason" value="Business is closing">
+      <span>Business is closing</span>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" name="delReason" value="Moving to another platform">
+      <span>Moving to another platform</span>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" name="delReason" value="Not getting enough sales">
+      <span>Not getting enough sales</span>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" name="delReason" id="otherCheck" value="Other" onchange="toggleOtherText()">
+      <span>Other reason...</span>
+    </div>
+
+    <div class="form-group" id="otherTextContainer" style="display:none; margin-top:10px;">
+      <textarea id="customReason" rows="2" placeholder="Tell us more..."></textarea>
+    </div>
+
+    <button class="btn" style="background:#ff4d4d; color:white; width:100%; margin-top:15px;" onclick="confirmDeleteShop()">Confirm Deletion</button>
+    <p onclick="closeModal('deleteModal')" style="text-align:center; color:gray; cursor:pointer; margin-top:15px">I'll Stay</p>
+  </div>
+</div>
+
+<div class="modal" id="rateModal">
+  <div class="modal-content">
+    <h3 style="text-align:center">Rate our Service</h3>
+    <div class="star-rating" id="starContainer">
+      <span class="material-icons-outlined" onclick="setRating(1)">star</span>
+      <span class="material-icons-outlined" onclick="setRating(2)">star</span>
+      <span class="material-icons-outlined" onclick="setRating(3)">star</span>
+      <span class="material-icons-outlined" onclick="setRating(4)">star</span>
+      <span class="material-icons-outlined" onclick="setRating(5)">star</span>
+    </div>
+    <button class="btn follow-btn" style="width:100%" onclick="submitRating()">Submit Review</button>
+    <p onclick="closeModal('rateModal')" style="text-align:center; color:gray; cursor:pointer; margin-top:15px">Close</p>
+  </div>
+</div>
+
+<div class="modal" id="shareModal">
+  <div class="modal-content">
+    <h3 style="text-align:center">Share Profile</h3>
+    <div class="qr-container">
+      <div id="qrPlaceholder"></div>
+      <p id="shopUrlText" style="font-size:11px; color:#666; word-break: break-all; margin-top:15px; background:#f9f9f9; padding:10px; border-radius:10px;"></p>
+    </div>
+    <div style="display:flex; gap:10px">
+      <button class="btn follow-btn" style="flex:1" onclick="copyUrl()">Copy Link</button>
+      <button class="btn rate-btn" style="flex:1" onclick="nativeShare()">Share Via...</button>
+    </div>
+    <p onclick="closeModal('shareModal')" style="text-align:center; color:gray; cursor:pointer; margin-top:15px">Close</p>
+  </div>
+</div>
+
+<script>
+  let allShops = JSON.parse(localStorage.getItem("kiduuka_all_shops")) || [];
+  const session = JSON.parse(localStorage.getItem("kiduukaCurrentSession"));
+  const urlParams = new URLSearchParams(window.location.search);
+  const shopId = urlParams.get('id');
+
+  let currentShop;
+  let selectedRating = 0;
+
+  function init() {
+    if (shopId) {
+      currentShop = allShops.find(s => s.id == shopId || s.email == shopId);
+    } else if (session) {
+      currentShop = session;
+    }
+
+    if (!currentShop) {
+      alert("Shop not found.");
+      window.location.href = "index.html";
+      return;
+    }
+    render();
+  }
+
+  function render() {
+    document.getElementById("shopName").textContent = currentShop.shopName;
+    document.getElementById("ownerName").textContent = "Curated by " + currentShop.ownerName;
+    document.getElementById("shopPhoneDisp").textContent = currentShop.phone || "No contact listed";
+    document.getElementById("itemCount").textContent = (currentShop.items || []).length;
+    document.getElementById("followerCount").textContent = currentShop.followers || 0;
+    
+    const avg = currentShop.ratingCount ? (currentShop.rating / currentShop.ratingCount).toFixed(1) : "0.0";
+    document.getElementById("ratingVal").textContent = avg;
+    
+    document.getElementById("bannerImg").src = currentShop.bannerImage || 'https://images.unsplash.com/photo-1521335629791-ce4aec67dd47';
+    document.getElementById("shopLogoImg").src = currentShop.shopLogo || 'assets/logo.png';
+
+    const isOwner = session && session.email === currentShop.email;
+    document.querySelectorAll('.owner-only').forEach(el => el.style.display = isOwner ? 'block' : 'none');
+    document.querySelectorAll('.buyer-only').forEach(el => el.style.display = isOwner ? 'none' : 'flex');
+
+    const fullUrl = window.location.origin + window.location.pathname + "?id=" + (currentShop.id || currentShop.email);
+    document.getElementById("shopUrlText").textContent = fullUrl;
+    document.getElementById("qrPlaceholder").innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(fullUrl)}" width="150">`;
+  }
+
+  // Edit Functions
+  function openEditModal() {
+    document.getElementById("editShopName").value = currentShop.shopName;
+    document.getElementById("editPhone").value = currentShop.phone || "";
+    openModal('editModal');
+  }
+
+  async function saveProfileChanges() {
+    const toBase64 = file => new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    currentShop.shopName = document.getElementById("editShopName").value;
+    currentShop.phone = document.getElementById("editPhone").value;
+
+    const logo = document.getElementById("editLogo").files[0];
+    const banner = document.getElementById("editBanner").files[0];
+
+    if (logo) currentShop.shopLogo = await toBase64(logo);
+    if (banner) currentShop.bannerImage = await toBase64(banner);
+
+    updateGlobalData();
+    closeModal('editModal');
+    alert("Profile updated!");
+  }
+
+  // Deletion Logic
+  function toggleOtherText() {
+    const otherCheck = document.getElementById("otherCheck");
+    document.getElementById("otherTextContainer").style.display = otherCheck.checked ? 'block' : 'none';
+  }
+
+  function confirmDeleteShop() {
+    const selected = document.querySelectorAll('input[name="delReason"]:checked');
+    const isOther = document.getElementById("otherCheck").checked;
+    const customReason = document.getElementById("customReason").value.trim();
+
+    if (selected.length === 0) return alert("Please select at least one reason.");
+    if (isOther && !customReason) return alert("Please type your reason in the text box.");
+
+    const confirmFinal = confirm("Are you absolutely sure? This will remove all your data from Kiduuka.");
+    if (confirmFinal) {
+      allShops = allShops.filter(s => s.email !== currentShop.email);
+      localStorage.setItem("kiduuka_all_shops", JSON.stringify(allShops));
+      localStorage.removeItem("kiduukaCurrentSession");
+      alert("Your shop has been deleted.");
+      window.location.href = "index.html";
+    }
+  }
+
+  // Helper Logic
+  function updateGlobalData() {
+    const idx = allShops.findIndex(s => s.email === currentShop.email);
+    if (idx !== -1) {
+      allShops[idx] = currentShop;
+      localStorage.setItem("kiduuka_all_shops", JSON.stringify(allShops));
+    }
+    if (session && session.email === currentShop.email) {
+      localStorage.setItem("kiduukaCurrentSession", JSON.stringify(currentShop));
+    }
+    render();
+  }
+
+  function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  
+  function toggleFollow() {
+    const btn = document.getElementById("followBtn");
+    currentShop.followers = (currentShop.followers || 0);
+    if (btn.classList.contains("active")) {
+      currentShop.followers--;
+      btn.innerHTML = `<span class="material-icons-outlined">add</span> Follow`;
+      btn.classList.remove("active");
+    } else {
+      currentShop.followers++;
+      btn.innerHTML = `<span class="material-icons-outlined">check</span> Following`;
+      btn.classList.add("active");
+    }
+    updateGlobalData();
+  }
+
+  function setRating(val) {
+    selectedRating = val;
+    const stars = document.getElementById("starContainer").children;
+    for (let i = 0; i < 5; i++) {
+      stars[i].classList.toggle("active", i < val);
+      stars[i].innerText = i < val ? "star" : "star_outline";
+    }
+  }
+
+  function submitRating() {
+    if (selectedRating === 0) return alert("Select stars first");
+    currentShop.rating = (currentShop.rating || 0) + selectedRating;
+    currentShop.ratingCount = (currentShop.ratingCount || 0) + 1;
+    updateGlobalData();
+    closeModal('rateModal');
+    alert("Thank you!");
+  }
+
+  function copyUrl() { 
+    navigator.clipboard.writeText(document.getElementById("shopUrlText").textContent); 
+    alert("Link copied!"); 
+  }
+
+  function nativeShare() {
+    if (navigator.share) {
+      navigator.share({ title: currentShop.shopName, url: document.getElementById("shopUrlText").textContent });
+    } else { copyUrl(); }
+  }
+
+  function logout() {
+    localStorage.removeItem("kiduukaCurrentSession");
+    window.location.href = "seller-login.html";
+  }
+
+  init();
+</script>
+</body>
+</html>

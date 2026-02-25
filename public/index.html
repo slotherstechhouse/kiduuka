@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiduuka Home</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+<style>
+/* ... (Keeping your existing styles exactly as they are) ... */
+body { margin: 0; font-family: "Plus Jakarta Sans", sans-serif; background: #f8f7f6; color: #111; }
+.btn {
+    padding: 10px 20px;
+    background: #2b8cee;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: 100px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.btn a {
+    text-decoration: none;
+    color: #fffbfb;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+}
+
+.btn:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 50px rgba(22, 19, 19, 0.336),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+header { position: sticky; top: 0; background: rgba(248,247,246,0.9); padding: 15px; backdrop-filter: blur(6px); z-index: 1000; border-bottom: 1px solid #eee; }
+.header-top { display: flex; justify-content: space-between; align-items: center; }
+.logo-img { height: 180px; width: auto; object-fit: contain; }
+.search-box { margin-top: 10px; position: relative; }
+.search-box input { width: 100%; padding: 12px 12px 12px 40px; border-radius: 12px; border: none; background: #fff; box-sizing: border-box; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.search-box span { position: absolute; top: 10px; left: 10px; color: #999; }
+.hero { margin: 15px; padding: 20px; background: linear-gradient(to right, #ec7f13, #ff8c00); color: white; border-radius: 16px; }
+.categories { display: flex; overflow-x: auto; padding: 10px; gap: 15px; scrollbar-width: none; }
+.category { text-align: center; min-width: 70px; cursor: pointer; }
+.category div { width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.2s; }
+.category:active div { transform: scale(0.9); }
+.items { padding: 15px; padding-bottom: 100px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.card { background: white; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.card img.img { width: 100%; height: 180px; object-fit: cover; }
+.card-body { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+.price { color: #ec7f13; font-weight: 800; font-size: 14px; margin: 0; }
+.item-title { font-size: 13px; margin: 5px 0; font-weight: 600; color: #333; }
+.shop-name { font-size: 11px; color: #2b8cee; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+.item-meta { font-size: 10px; color: #777; margin-bottom: 8px; background: #f9f9f9; padding: 4px; border-radius: 4px; }
+.card-actions { display: flex; gap: 5px; margin-top: auto; }
+.view-btn { flex: 1; padding: 8px; border: none; background: #ec7f13; border-radius: 6px; font-size: 10px; font-weight: bold; color: white; cursor: pointer; }
+.whatsapp { background: #25D366; border: none; color: white; padding: 8px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; }
+.btn { padding: 10px 20px; background: #2b8cee; border: none; cursor: pointer; border-radius: 100px; }
+.btn a { text-decoration: none; color: #fff; font-weight: bold; }
+.sold-out-badge { position: absolute; top: 10px; left: 10px; background: rgba(255,0,0,0.8); color: white; font-size: 9px; padding: 3px 6px; border-radius: 4px; font-weight: bold; z-index: 5; }
+.out-of-stock-card { opacity: 0.7; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-top">
+      <img src="assets/kiduuka.png" class="logo-img" alt="Kiduuka">
+        <!-- <p style="color: #ec7f13; font-weight: bold;">Simplicity nothing else</p> -->
+    <div>
+       <button class="btn"><a href="sign-up.html">Become Kitunzi</a></button>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <span class="material-icons-round">search</span>
+    <input type="text" id="searchInput" placeholder="Search for items or duuka..." oninput="loadMarketplace()">
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h2 style="margin:0;">All Plugs 🔌....</h2>
+    <p style="margin:5px 0 0 0; font-size: 14px; opacity: 0.9;">Discover unique merch from verified shops.</p>
+  </div>
+</section>
+
+<section class="categories">
+  <div class="category" onclick="setCategory('All')"><div>🏠</div>All</div>
+  <div class="category" onclick="setCategory('Clothes')"><div>👕</div>Clothes</div>
+  <div class="category" onclick="setCategory('Shoes')"><div>👟</div>Shoes</div>
+  <div class="category" onclick="setCategory('Bags')"><div>👜</div>Bags</div>
+  <div class="category" onclick="setCategory('Tech')"><div>💻</div>Tech</div>
+  <div class="category" onclick="setCategory('Jewelry')"><div>💍</div>Jewelry</div>
+  <div class="category" onclick="setCategory('Extras')"><div> ➕</div>Extras</div>
+</section>
+
+<section class="items">
+  <div class="items-header">
+    <h3 id="viewTitle" style="margin:0; font-size: 16px;">Featured Items</h3><br>
+    <!-- <span style="color:#ec7f13; font-size: 14px; font-weight: 600; cursor:pointer" onclick="loadMarketplace()">Refresh</span> -->
+  </div>
+
+  <div class="grid" id="mainProductGrid">
+      </div>
+</section>
+
+<script>
+  let currentCategory = 'All';
+
+  function setCategory(cat) {
+      currentCategory = cat;
+      document.getElementById('viewTitle').textContent = cat;
+      loadMarketplace();
+  }
+
+  function loadMarketplace() {
+    // Retrieves the "Master List" updated by all sellers in their dashboards
+    const allShops = JSON.parse(localStorage.getItem("kiduuka_all_shops")) || [];
+    const grid = document.getElementById("mainProductGrid");
+    const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+    
+    grid.innerHTML = ""; 
+
+    allShops.forEach(shop => {
+      // Ensure we only look at shops that actually have items
+      if (shop.items && shop.items.length > 0) {
+        shop.items.forEach(item => {
+          
+          // FILTER LOGIC
+          const matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
+                                shop.shopName.toLowerCase().includes(searchTerm);
+          
+          // Uses the specific 'category' field saved in Dashboard
+          const matchesCategory = currentCategory === 'All' || item.category === currentCategory;
+
+          if (matchesSearch && matchesCategory) {
+            const isOut = item.inStock === false;
+            
+            // Build the dynamic Card HTML using all data fields
+            grid.innerHTML += `
+                <div class="card ${isOut ? 'out-of-stock-card' : ''}">
+                  ${isOut ? '<div class="sold-out-badge">SOLD OUT</div>' : ''}
+                  <img class="img" src="${item.image || 'assets/placeholder.png'}" alt="${item.name}">
+                  <div class="card-body">
+                    <p class="price">UGX ${item.price}</p>
+                    <h4 class="item-title">${item.name}</h4>
+                    <p class="shop-name" onclick="location.href='shop-profile.html?id=${shop.id || shop.email}'">
+                        ${shop.shopName} ✔
+                    </p>
+                    
+                    <div class="item-meta">
+                        Size: <b>${item.sizes || 'N/A'}</b> | Color: <b>${item.colors || 'N/A'}</b>
+                    </div>
+                    
+                    <div class="card-actions">
+                      <button class="view-btn" onclick="location.href='shop-profile.html?id=${shop.id || shop.email}'">
+                        VIEW DUUKA
+                      </button>
+                      <button class="whatsapp" onclick="sendWA('${shop.phone}', '${item.name}', '${item.sizes}', '${item.colors}')">
+                        <span class="material-icons-round" style="font-size:16px;">chat</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+            `;
+          }
+        });
+      }
+    });
+
+    if(grid.innerHTML === "") {
+        grid.innerHTML = `
+            <div style="grid-column: span 2; text-align:center; padding: 50px 0;">
+                <p style="color:gray;">No items found in this category.</p>
+            </div>`;
+    }
+  }
+
+  function sendWA(phone, itemName, itemSize, itemColor) {
+    // Formats a professional message for the seller
+    const msg = encodeURIComponent(
+        `Hello! I saw your item on Kiduuka:\n\n` +
+        `Product: ${itemName}\n` +
+        `Size: ${itemSize}\n` +
+        `Color: ${itemColor}\n\n` +
+        `Is this still available?`
+    );
+    window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+  }
+
+  // Initial Load
+  window.onload = loadMarketplace;
+</script>
+
+</body>
+</html>
